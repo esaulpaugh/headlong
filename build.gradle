@@ -215,22 +215,17 @@ def copyWithHash(File sourceFile, File targetFile) {
             from sourceFile
             into targetFile.parentFile
         }
-
-        final String sourceHash = computeSha1(sourceFile)
         final String targetHash = computeSha1(targetFile)
-
-        if (targetHash != sourceHash) {
-            throw new IllegalStateException("copy corrupted")
+        if (targetHash == computeSha1(sourceFile)) {
+            new File(targetFile.parentFile, targetFile.name + ".sha1").text = targetHash
+            return true
         }
-
-        new File(targetFile.parentFile, targetFile.name + ".sha1").text = targetHash
-
-        return true
+        throw new IllegalStateException("copy corrupted")
     }
     return false
 }
 
-// run with option --no-configuration-cache
+// run with --no-configuration-cache
 task populateM2 {
     group = "publishing"
     description = "Copies selected artifacts (JAR + POM + SHA-1) into local Maven repository"
