@@ -930,15 +930,17 @@ public class RLPDecoderTest {
     }
 
     @Test
-    public void testFileChannel() {
+    public void testFileChannel() throws IOException {
         final String resource = "tests/headlong/tests/abi.json";
-        FileChannel fileChannel = TestUtils.getFileResourceChannel(resource);
-        assertNotNull(fileChannel);
-        read103(fileChannel);
+        try (FileChannel fileChannel = TestUtils.getFileResourceChannel(resource)) {
+            assertNotNull(fileChannel);
+            read103(fileChannel);
+        }
 
-        fileChannel = TestUtils.getFileResourceChannel(resource);
-        assertNotNull(fileChannel);
-        read103(Channels.newChannel(Channels.newInputStream(fileChannel)));
+        try (FileChannel fileChannel = TestUtils.getFileResourceChannel(resource)) {
+            assertNotNull(fileChannel);
+            read103(Channels.newChannel(Channels.newInputStream(fileChannel)));
+        }
     }
 
     private static void read103(ReadableByteChannel channel) {

@@ -542,14 +542,17 @@ public final class TestUtils {
                                                 : mode == WORK_STEALING
                                                     ? Executors.newWorkStealingPool(threads)
                                                     : ForkJoinPool.commonPool();
-            final Future<?>[] futures = new Future[tasks];
-            for (int i = 0; i < tasks; i++) {
-                final int id = i;
-                futures[i] = pool.submit(() -> test.accept(id));
-            }
-            getFutures(futures, timeoutSeconds);
-            if (pool != ForkJoinPool.commonPool()) {
-                pool.shutdown();
+            try {
+                final Future<?>[] futures = new Future[tasks];
+                for (int i = 0; i < tasks; i++) {
+                    final int id = i;
+                    futures[i] = pool.submit(() -> test.accept(id));
+                }
+                getFutures(futures, timeoutSeconds);
+            } finally {
+                if (pool != null && pool != ForkJoinPool.commonPool()) {
+                    pool.shutdown();
+                }
             }
         };
     }
