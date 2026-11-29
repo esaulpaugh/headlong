@@ -1335,4 +1335,46 @@ public class RLPDecoderTest {
 
         assertTrue(data.isReadOnly());
     }
+
+    @Test
+    public void testWrapBitsSingleByte() throws Throwable {
+        assertThrown(IllegalArgumentException.class, "deserialized integers with leading zeroes are invalid; index: 0, len: 1", () -> roundTripWrapBits(new byte[] { 0x00 }));
+        roundTripWrapBits(new byte[] { 0x00 }, true);
+        roundTripWrapBits(new byte[] { 0x01 });
+        roundTripWrapBits(new byte[] { 0x5A });
+        roundTripWrapBits(new byte[] { 0x7F });
+        roundTripWrapBits(new byte[] { (byte) 0x80 });
+        roundTripWrapBits(new byte[] { (byte) 0xFF });
+    }
+
+    @Test
+    public void testWrapBits() {
+        final Random rand = TestUtils.seededRandom();
+        for (int n = 0; n < 8; n++) {
+            final byte[] data = new byte[n];
+            rand.nextBytes(data);
+            roundTripWrapBits(data);
+        }
+    }
+
+    private static void roundTripWrapBits(byte[] data) {
+        roundTripWrapBits(data, false);
+    }
+
+    private static void roundTripWrapBits(byte[] data, boolean lenient) {
+        final byte[] array = new byte[data.length + 1];
+        final ByteBuffer dest = ByteBuffer.wrap(array);
+
+        RLPEncoder.putString(data, dest);
+        final int len = dest.position();
+        final byte[] expectedEnc = Arrays.copyOf(array, len);
+
+        final long expected = Integers.getLong(array, 0, len, lenient);
+        final RLPItem wrappedItem = RLP_STRICT.wrapBits(expected);
+
+        assertArrayEquals(data, wrappedItem.data());
+        final byte[] enc = wrappedItem.encoding();
+        assertArrayEquals(expectedEnc, enc);
+        assertEquals(expected, Integers.getLong(enc, 0, enc.length, lenient));
+    }
 }
