@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Assertions;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.lang.reflect.Constructor;
 import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -388,6 +389,16 @@ public final class TestUtils {
 
         protected final long start, end;
 
+        private final Constructor<? extends IntTask> constructor;
+
+        {
+            try {
+                this.constructor = getClass().getDeclaredConstructor(long.class, long.class);
+            } catch (ReflectiveOperationException roe) {
+                throw new RuntimeException(roe);
+            }
+        }
+
         public IntTask(long start, long end) {
             this.start = start;
             this.end = end;
@@ -408,7 +419,11 @@ public final class TestUtils {
         }
 
         protected IntTask newTask(long start, long end) {
-            return new IntTask(start, end);
+            try {
+                return constructor.newInstance(start, end);
+            } catch (ReflectiveOperationException ex) {
+                throw new RuntimeException(ex);
+            }
         }
 
         protected void doWork() {
@@ -431,11 +446,6 @@ public final class TestUtils {
 
         public LenIntTask(long start, long end) {
             super(start, end);
-        }
-
-        @Override
-        protected LenIntTask newTask(long start, long end) {
-            return new LenIntTask(start, end);
         }
 
         @Override

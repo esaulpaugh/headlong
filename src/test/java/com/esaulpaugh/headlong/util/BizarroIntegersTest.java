@@ -147,15 +147,10 @@ public class BizarroIntegersTest {
         }
     }
 
-    private static final class BizarroIntTask extends TestUtils.IntTask {
+    public static final class BizarroIntTask extends TestUtils.IntTask {
 
         public BizarroIntTask(long start, long end) {
             super(start, end);
-        }
-
-        @Override
-        protected BizarroIntTask newTask(long start, long end) {
-            return new BizarroIntTask(start, end);
         }
 
         @Override
@@ -171,15 +166,10 @@ public class BizarroIntegersTest {
         }
     }
 
-    private static final class BizarroLenIntTask extends TestUtils.LenIntTask {
+    public static final class BizarroLenIntTask extends TestUtils.LenIntTask {
 
         public BizarroLenIntTask(long start, long end) {
             super(start, end);
-        }
-
-        @Override
-        protected BizarroLenIntTask newTask(long start, long end) {
-            return new BizarroLenIntTask(start, end);
         }
 
         @Override
