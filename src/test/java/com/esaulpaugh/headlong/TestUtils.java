@@ -399,12 +399,16 @@ public final class TestUtils {
             if (n > THRESHOLD) {
                 long midpoint = start + (n / 2);
                 invokeAll(
-                        new IntTask(start, midpoint),
-                        new IntTask(midpoint, end)
+                        newTask(start, midpoint),
+                        newTask(midpoint, end)
                 );
             } else {
                 doWork();
             }
+        }
+
+        protected IntTask newTask(long start, long end) {
+            return new IntTask(start, end);
         }
 
         protected void doWork() {
@@ -429,8 +433,9 @@ public final class TestUtils {
             super(start, end);
         }
 
-        protected int len(int val) {
-            return Integers.len(val);
+        @Override
+        protected LenIntTask newTask(long start, long end) {
+            return new LenIntTask(start, end);
         }
 
         @Override
@@ -443,7 +448,7 @@ public final class TestUtils {
                         : i >= 256 ? 2
                         : i != 0 ? 1
                         : 0;
-                int len = LenIntTask.this.len(i); // len(int) can be overridden by subclasses
+                int len = Integers.len(i);
                 if (expectedLen != len) {
                     throw new AssertionError(expectedLen + " != " + len);
                 }

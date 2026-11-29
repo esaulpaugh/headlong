@@ -149,8 +149,13 @@ public class BizarroIntegersTest {
 
     private static final class BizarroIntTask extends TestUtils.IntTask {
 
-        public BizarroIntTask(int start, int end) {
+        public BizarroIntTask(long start, long end) {
             super(start, end);
+        }
+
+        @Override
+        protected BizarroIntTask newTask(long start, long end) {
+            return new BizarroIntTask(start, end);
         }
 
         @Override
@@ -168,13 +173,30 @@ public class BizarroIntegersTest {
 
     private static final class BizarroLenIntTask extends TestUtils.LenIntTask {
 
-        public BizarroLenIntTask(int start, int end) {
+        public BizarroLenIntTask(long start, long end) {
             super(start, end);
         }
 
         @Override
-        protected int len(int val) {
-            return BizarroInts.len(val);
+        protected BizarroLenIntTask newTask(long start, long end) {
+            return new BizarroLenIntTask(start, end);
+        }
+
+        @Override
+        protected void doWork() {
+            final long end = this.end;
+            for (long lo = this.start; lo <= end; lo++) {
+                int i = (int) lo;
+                int expectedLen = i >= 0 || i < -16_777_216 ? 4
+                                            : i < -65_536 ? 3
+                                            : i < -256 ? 2
+                                            : i != -1 ? 1
+                                            : 0;
+                int len = BizarroInts.len(i);
+                if (expectedLen != len) {
+                    throw new AssertionError(expectedLen + " != " + len);
+                }
+            }
         }
     }
 
