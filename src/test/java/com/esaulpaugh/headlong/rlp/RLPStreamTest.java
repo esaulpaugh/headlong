@@ -85,11 +85,11 @@ public class RLPStreamTest {
             for (byte[] e : sequence) ros.write(e);
             for (byte[] e : sequence) ros.write(e, 0, e.length);
             ros.writeInt(127);
-            ros.writeInt(0);
+            ros.writeInt(0); // RLP 0x80
             ros.writeList(Collections.singletonList(new byte[]{-1}));
             ros.writeInt(Short.MAX_VALUE);
             ros.writeSequence(new byte[] { 1, 0 }, new Object[] { new byte[] { 1, 1 } }, Strings.EMPTY_BYTE_ARRAY);
-            ros.writeInt(Short.MIN_VALUE);
+            ros.writeLong(Short.MIN_VALUE);
         }
 
         Iterator<RLPItem> iter = RLP_STRICT.sequenceIterator(new ByteArrayInputStream(baos.toByteArray()));
@@ -110,7 +110,7 @@ public class RLPStreamTest {
         }
 
         assertArrayEquals(new byte[] { 0x7f }, iter.next().asBytes());
-        assertArrayEquals(new byte[] { 0x00 }, iter.next().asBytes());
+        assertArrayEquals(new byte[] {}, iter.next().asBytes());
 
         RLPList list = iter.next().asRLPList();
         assertEquals("c281ff", list.encodingString(Strings.HEX));
@@ -126,7 +126,7 @@ public class RLPStreamTest {
         assertArrayEquals(new byte[] {1,1}, elements.get(0).asBytes());
         assertArrayEquals(Strings.EMPTY_BYTE_ARRAY, iter.next().asBytes());
 
-        assertEquals("ffff8000", Strings.encode(iter.next().asBytes()));
+        assertEquals("ffffffffffff8000", Strings.encode(iter.next().asBytes()));
         assertFalse(iter.hasNext());
     }
 

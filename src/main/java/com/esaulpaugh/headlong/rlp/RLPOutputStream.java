@@ -43,16 +43,23 @@ public final class RLPOutputStream extends OutputStream {
     }
 
     /**
-     * Writes the RLP encoding of the given integer to the underlying {@link OutputStream}.
+     * Writes the RLP encoding of the given integer value to the underlying {@link OutputStream}.
+     * Negative values will be have an four-byte width (not including RLP header).
      *
-     * @param val the integer to write as RLP bytes
+     * @param val the int to write as RLP bytes
      */
     public void writeInt(int val) throws IOException {
-        if (val >= 0 && val < 128) {
-            out.write(val);
-        } else {
-            write(Integers.toBytes(val));
-        }
+        write(Integers.toBytes(val));
+    }
+
+    /**
+     * Writes the RLP encoding of the given integer value to the underlying {@link OutputStream}.
+     * Negative values will be have an eight-byte width (not including RLP header).
+     *
+     * @param val the long to write as RLP bytes
+     */
+    public void writeLong(long val) throws IOException {
+        write(Integers.toBytes(val));
     }
 
     @Override
