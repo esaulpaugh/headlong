@@ -266,6 +266,7 @@ public enum RLPDecoder {
      * @param index the index of the RLP list item
      * @return the iterator over the elements in the list
      * @throws IllegalArgumentException  if the RLP list failed to decode
+     * @throws ClassCastException  if the RLP at {@code index} is not a list item
      */
     public Iterator<RLPItem> listIterator(byte[] buffer, int index) {
         return wrapList(buffer, index).iterator(this);

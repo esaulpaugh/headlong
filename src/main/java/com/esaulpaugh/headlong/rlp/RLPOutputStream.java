@@ -85,8 +85,7 @@ public final class RLPOutputStream extends OutputStream {
     }
 
     public void writeList(Iterable<?> rawElements) throws IOException {
-        final int dataLen = RLPEncoder.sumEncodedLen(rawElements);
-        RLPEncoder.encodeList(dataLen, rawElements, out);
+        RLPEncoder.encodeList(RLPEncoder.sumEncodedLen(rawElements), rawElements, out);
     }
 
     @Override

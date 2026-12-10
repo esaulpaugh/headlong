@@ -271,8 +271,8 @@ public abstract class RLPItem implements Comparable<RLPItem> {
     }
 
     public final BigInteger asBigIntSigned() {
-//        return new BigInteger(buffer, dataIndex, dataLength); // Java 9+
-        return new BigInteger(data());
+        byte[] data = data();
+        return data.length == 0 ? BigInteger.ZERO : new BigInteger(data);
     }
 
     /**

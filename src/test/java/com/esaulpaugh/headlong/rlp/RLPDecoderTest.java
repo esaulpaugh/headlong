@@ -119,6 +119,21 @@ public class RLPDecoderTest {
         assertEquals(new BigInteger("00ce5a0c040d155988", 16), RLP_STRICT.wrapString(vectors[4]).asBigInt(true));
     }
 
+    @Test
+    public void zeroAndNegativeRoundTrip() {
+        assertEquals(BigInteger.ZERO, RLP_STRICT.wrap(Strings.decode("80")).asBigIntSigned());
+
+        assertEquals(BigInteger.ZERO, RLP_STRICT.wrap(RLPEncoder.string(Strings.EMPTY_BYTE_ARRAY)).asBigIntSigned());
+        assertEquals(BigInteger.ZERO, RLP_STRICT.wrap(RLPEncoder.string(Strings.EMPTY_BYTE_ARRAY)).asBigInt());
+
+        final byte[] zeroEnc = RLPEncoder.string(Integers.toBytesUnsigned(BigInteger.ZERO));
+        assertEquals(BigInteger.ZERO, RLP_STRICT.wrap(zeroEnc).asBigIntSigned());
+        assertEquals(BigInteger.ZERO, RLP_STRICT.wrap(zeroEnc).asBigInt());
+
+        final byte[] negEnc = RLPEncoder.string(new BigInteger("-2").toByteArray()); // 0xfe
+        assertEquals(new BigInteger("-2"), RLP_STRICT.wrap(negEnc).asBigIntSigned());
+    }
+
     @Disabled("slow")
     @Test
     public void exhaustiveFuzz() throws InterruptedException, TimeoutException, ExecutionException {
