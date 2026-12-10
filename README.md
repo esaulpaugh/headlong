@@ -102,18 +102,19 @@ ABIType<Object> unknown = TypeFactory.create(at.getCanonicalType());
 ### RLP package
 
 ```java
-// for an example class Student implementing some example interface
+// for an example class Student implementing an example interface
+// (see RLPStudent in src/test)
 public Student(byte[] rlp) {
-    Iterator<RLPItem> iter = RLPDecoder.RLP_STRICT.sequenceIterator(rlp);
-    
+    Iterator<RLPItem> iter = RLP_STRICT.sequenceIterator(rlp);
+
     this.name = iter.next().asString(Strings.UTF_8);
     this.gpa = iter.next().asFloat(false);
     this.publicKey = iter.next().asBytes();
-    this.balance = new BigDecimal(iter.next().asBigInt(), iter.next().asInt());
+    byte[] unscaled = iter.next().asBytes();
+    this.balance = new BigDecimal(new BigInteger(unscaled), iter.next().asInt());
 }
 
-@Override
-public Object[] toObjectArray() {
+private Object[] toObjectArray() {
     return new Object[] {
             // instances of byte[]
             Strings.decode(name, Strings.UTF_8),
