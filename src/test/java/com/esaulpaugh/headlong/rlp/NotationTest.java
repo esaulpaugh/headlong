@@ -24,6 +24,7 @@ import java.util.List;
 import static com.esaulpaugh.headlong.TestUtils.assertThrown;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class NotationTest {
 
@@ -69,6 +70,8 @@ public class NotationTest {
         Arrays.fill(bytes, (byte)'[');
         final String not = Strings.encode(bytes, Strings.UTF_8);
         assertThrown(IllegalArgumentException.class, "exceeds max depth of 768", () -> Notation.parse(not));
+
+        assertNotNull(Notation.encodeToString(Strings.decode("7f8180817f"))); // ensure RLP_LENIENT is being used
 
         String notation = Notation.encodeToString(ENCODING); // Arrays.copyOfRange(rlp, 10, rlp.length)
         assertEquals(notation, Notation.encodeToString(ENCODING));

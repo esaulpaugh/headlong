@@ -51,8 +51,7 @@ public class RLPStudent implements RLPEncodeable {
         this.name = iter.next().asString(UTF_8);
         this.gpa = iter.next().asFloat(false);
         this.publicKey = iter.next().asBytes();
-        byte[] unscaled = iter.next().asBytes();
-        this.balance = new BigDecimal(new BigInteger(unscaled), iter.next().asInt());
+        this.balance = new BigDecimal(iter.next().asBigIntSigned(), iter.next().asInt());
     }
 
     public RLPStudent(byte[] rlp, int index) {
@@ -60,7 +59,7 @@ public class RLPStudent implements RLPEncodeable {
         this.name = item.asString(UTF_8);
         this.gpa = (item = RLP_STRICT.wrap(rlp, item.endIndex)).asFloat(false);
         this.publicKey = (item = RLP_STRICT.wrap(rlp, item.endIndex)).asBytes();
-        BigInteger intVal = (item = RLP_STRICT.wrap(rlp, item.endIndex)).asBigInt(false);
+        BigInteger intVal = (item = RLP_STRICT.wrap(rlp, item.endIndex)).asBigIntSigned();
         this.balance = new BigDecimal(intVal, RLP_STRICT.wrap(rlp, item.endIndex).asInt());
     }
 

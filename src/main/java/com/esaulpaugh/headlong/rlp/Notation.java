@@ -26,8 +26,6 @@ import java.util.Objects;
 /** A JSON-like notation for RLP items. Call {@link #parse()} to get the raw object hierarchy. */
 public final class Notation {
 
-    private static final RLPDecoder DECODER = RLPDecoder.RLP_LENIENT; // keep lenient so RLPItem.toString() doesn't throw, and to help with debugging
-
     private static final String BEGIN_NOTATION = "(";
     private static final String END_NOTATION = "\n)";
     private static final char BEGIN_LIST = '[';
@@ -81,9 +79,6 @@ public final class Notation {
 
     private static void buildString(StringBuilder sb, byte[] data, int from, int to, boolean addSpace) {
         final int len = to - from;
-        if (!DECODER.lenient && len == 1 && DataType.isSingleByte(data[from])) { // same as (data[from] & 0xFF) < 0x80
-            throw new IllegalArgumentException("invalid rlp for single byte @ " + (from - 1)); // item prefix is 1 byte
-        }
         sb.append(BEGIN_STRING).append(Strings.encode(data, from, len, Strings.HEX))
                 .append(addSpace ? END_STRING + DELIMITER + SPACE : END_STRING + DELIMITER);
     }
@@ -124,7 +119,7 @@ public final class Notation {
                     throw new IllegalArgumentException("long element found in short list");
                 }
                 final int elementDataIdx = i + 1 + /* lengthOfLength */ (type.isLong ? lead - type.offset : 0);
-                final int elementEnd = DECODER.wrap(data, i, end).endIndex;
+                final int elementEnd = RLPDecoder.RLP_LENIENT.wrap(data, i, end).endIndex; // keep lenient so RLPItem.toString() doesn't throw, and to help with debugging
                 {
                     if (type.isString) buildString(sb, data, elementDataIdx, elementEnd, shortList);
                     else if (type.isLong) buildLongList(sb, data, elementDataIdx, elementEnd, elementDepth);
