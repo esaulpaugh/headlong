@@ -171,8 +171,6 @@ tasks.withType(AbstractArchiveTask) {
 }
 // ./gradlew wrapper --gradle-version 8.14.9 --distribution-type bin --gradle-distribution-sha256-sum a74b0d619ee5e00f660528209c00d653b176ff2bdd98f449573c5817c74cb8ff --no-configuration-cache
 wrapper {
-    distributionUrl = "https://services.gradle.org/distributions/gradle-8.14.9-bin.zip"
-
     doLast {
         def propsFile = file("gradle/wrapper/gradle-wrapper.properties")
         if (propsFile.exists()) {
